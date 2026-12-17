@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>كويز اللغة العربية — الصف الثالث الإعدادي | قسم التطوير التكنولوجي - إدارة دكرنس التعليمية</title>
-<meta name="description" content="كويز تدريبي لمادة اللغة العربية — الصف الثالث الإعدادي، الفصل الدراسي الأول. ٢٠ سؤال عشوائي كل محاولة، وتصحيح ومراجعة وشهادة في آخر الكويز.">
+<meta name="description" content="كويز تدريبي لمادة اللغة العربية — الصف الثالث الإعدادي، الفصل الدراسي الأول. ٣٠ سؤال عشوائي كل محاولة، وتصحيح ومراجعة وشهادة في آخر الكويز.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="قسم التطوير التكنولوجي - إدارة دكرنس التعليمية">
 <meta property="og:title" content="كويز اللغة العربية — الصف الثالث الإعدادي">
-<meta property="og:description" content="كويز تدريبي لمادة اللغة العربية — الصف الثالث الإعدادي، الفصل الدراسي الأول. ٢٠ سؤال عشوائي كل محاولة، وتصحيح ومراجعة وشهادة في آخر الكويز.">
+<meta property="og:description" content="كويز تدريبي لمادة اللغة العربية — الصف الثالث الإعدادي، الفصل الدراسي الأول. ٣٠ سؤال عشوائي كل محاولة، وتصحيح ومراجعة وشهادة في آخر الكويز.">
 <meta property="og:url" content="https://tdc-dekernes.github.io/arabic-quiz/">
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:card" content="summary">
@@ -286,7 +286,7 @@ header{background:linear-gradient(150deg,#06342D,#0E7C6B 58%,#14B29F);padding:13
       <h1>كويز اللغة العربية</h1>
       <p>الصف الثالث الإعدادي — من مذكرة النماذج الاسترشادية</p>
       <div class="chips">
-        <span class="chip" id="chipCount"><i></i>٢٠ سؤال كل محاولة</span>
+        <span class="chip" id="chipCount"><i></i>٣٠ سؤال كل محاولة</span>
         <span class="chip y"><i></i>عشوائي في كل مرة</span>
         <span class="chip"><i></i>تصحيح ومراجعة في الآخر</span>
       </div>
@@ -306,7 +306,7 @@ header{background:linear-gradient(150deg,#06342D,#0E7C6B 58%,#14B29F);padding:13
       </div>
       <button class="btn btn-main" id="startBtn">ابدأ الكويز</button>
       <button class="btn btn-ghost" id="allBtn">كل الأسئلة (مرة واحدة)</button>
-      <p class="hint">أسئلة النماذج الاسترشادية لمادة اللغة العربية، وكل محاولة بتجيب ٢٠ سؤال عشوائي.</p>
+      <p class="hint">أسئلة النماذج الاسترشادية لمادة اللغة العربية، وكل محاولة بتجيب ٣٠ سؤال عشوائي.</p>
       <p class="prov">نسخة مبدئية — الأسئلة لسه بتتراجع وبتتحدّث، والمحتوى ممكن يتغير قبل النسخة النهائية.</p>
     </div>
     <footer><b>قسم التطوير التكنولوجي - إدارة دكرنس التعليمية</b><br>أسئلة وإجابات من مذكرة اللغة العربية — الصف الثالث الإعدادي</footer>
@@ -330,7 +330,7 @@ header{background:linear-gradient(150deg,#06342D,#0E7C6B 58%,#14B29F);padding:13
   <section class="screen" id="scQuiz">
     <div class="qbar">
       <div class="qmeta">
-        <span>السؤال <b id="qNow">1</b> من <b id="qTotal">20</b></span>
+        <span>السؤال <b id="qNow">1</b> من <b id="qTotal">30</b></span>
       </div>
       <div class="track"><i id="qTrack"></i></div>
     </div>
@@ -354,7 +354,7 @@ header{background:linear-gradient(150deg,#06342D,#0E7C6B 58%,#14B29F);padding:13
       <div class="stats">
         <div class="stat"><b id="rCorrect">0</b><span>إجابة صحيحة</span></div>
         <div class="stat"><b id="rWrong">0</b><span>إجابة خاطئة</span></div>
-        <div class="stat"><b id="rTotal">20</b><span>عدد الأسئلة</span></div>
+        <div class="stat"><b id="rTotal">30</b><span>عدد الأسئلة</span></div>
       </div>
       <div class="row2">
         <div class="field">
@@ -389,7 +389,7 @@ header{background:linear-gradient(150deg,#06342D,#0E7C6B 58%,#14B29F);padding:13
 <script src="questions-arabic.js"></script>
 <script>
 /* ================= إعدادات ================= */
-const PER_ATTEMPT = 20;
+const PER_ATTEMPT = 30;   // الافتراضي هنا = العربي (المادة الأساسية في الصفحة دي)
 const PASS_PCT = 50;
 const LETTERS = ["أ","ب","ج","د"];
 const $ = (id)=>document.getElementById(id);
@@ -397,7 +397,7 @@ const $ = (id)=>document.getElementById(id);
 /* ================= إعدادات المادة (متعدد المواد) ================= */
 const QS = new URLSearchParams(location.search);
 const SUBJECTS = {
-  "علوم": {label:"العلوم", grade:"الصف الثالث الإعدادي", title:"كويز العلوم", bank:()=>BANK},
+  "علوم": {label:"العلوم", grade:"الصف الثالث الإعدادي", title:"كويز العلوم", bank:()=>BANK, perAttempt:20},
   "arabic": {label:"اللغة العربية", grade:"الصف الثالث الإعدادي", title:"كويز اللغة العربية",
              bank:()=> (typeof BANK_AR !== "undefined" ? BANK_AR : []),
              allView:true,
