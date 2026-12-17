@@ -402,6 +402,8 @@ const SUBJECTS = {
              bank:()=> (typeof BANK_AR !== "undefined" ? BANK_AR : []),
              allView:true,
              perAttempt:30,     // ٣٠ سؤال في محاولة العربي
+             mcqPerAttempt:25,  // ٢٥ اختيار من متعدد
+             essayPerAttempt:5, // ٥ مقالي بس
              final:true,        // المادة دي خلصت: مفيش سطر «نسخة مبدئية»
              practicals:()=> (typeof BANK_AR !== "undefined" ? BANK_AR.filter(x=>x.type === "practical" || x.practical === true) : [])}
 };
@@ -409,6 +411,8 @@ const DEFAULT_SUBJECT = /arabic/i.test(location.hostname + location.pathname) ? 
 const SUBJECT_KEY = SUBJECTS[QS.get("subject")] ? QS.get("subject") : DEFAULT_SUBJECT;
 const SUBJ = SUBJECTS[SUBJECT_KEY];
 const PER = SUBJ.perAttempt || PER_ATTEMPT;   // طول المحاولة حسب المادة (العربي ٣٠، العلوم ٢٠)
+const MCQ_TARGET = SUBJ.mcqPerAttempt || 0;   // مزيج ثابت للمادة (العربي: ٢٥ اختيار)
+const ESSAY_TARGET = SUBJ.essayPerAttempt || 0; // (العربي: ٥ مقالي)
 const TERMS = ["الفصل الدراسي الأول", "الفصل الدراسي الثاني"];
 const TERM = QS.get("term") === "2" ? TERMS[1] : TERMS[0];
 const TERM_YEAR = "٢٠٢٦ / ٢٠٢٧";
@@ -655,8 +659,8 @@ function toAttemptItems(list){
   });
 }
 function pickQuestions(){
+  if(MCQ_TARGET && ESSAY_TARGET) return pickMixed();
   const units = shuffle(buildUnits());
-  // مجموعة أكبر من المحاولة نفسها: تتدخل كاملة — مفيش تقسيم ولا إسقاط لأي سؤال من المصدر
   const big = units.find(u=>u.items.length > PER);
   if(big) return toAttemptItems(big.items);
   const n = units.length;
@@ -665,7 +669,6 @@ function pickQuestions(){
   const chosen = [], seen = new Set();
   let budget = 40000;
   const clash = (u)=> u.items.some(q=>seen.has(qKey(q)));
-  // اختيار وحدات كاملة مجموعها بالمليم PER بالظبط: العشوائية في الترتيب، والمجموعة كاملة أو ما تدخلش
   function dfs(i, need, allowDup){
     if(need === 0) return true;
     if(i >= n || suffix[i] < need || budget-- <= 0) return false;
@@ -678,10 +681,71 @@ function pickQuestions(){
     }
     return dfs(i+1, need, allowDup);
   }
-  // الأولوية: من غير تكرار نص. لو مش متاح، التغطية أهم — الوحدة كاملة برضه
   if(!dfs(0, PER, false) && !dfs(0, PER, true)) return toAttemptItems(units.slice(0, PER).flatMap(u=>u.items));
   return toAttemptItems(chosen);
 }
+
+/* مزيج محدد: عدد ثابت من الاختيار وعدد ثابت من المقالي.
+   كل مجموعة (نص/قطعة) بتدخل بأول ك أسئلة منها، بترتيبها الأصلي ومعاها نصها. */
+function pickMixed(){
+  const units = shuffle(buildUnits());
+  const meta = units.map(u=>{
+    let m=0, e=0; const cum=[];
+    u.items.forEach(q=>{ if(q.type === "essay") e++; else m++; cum.push({m:m, e:e}); });
+    return {m:m, e:e, cum:cum};
+  });
+  const n = units.length;
+  const sufM = new Array(n+1).fill(0), sufE = new Array(n+1).fill(0);
+  for(let i=n-1;i>=0;i--){ sufM[i]=sufM[i+1]+meta[i].m; sufE[i]=sufE[i+1]+meta[i].e; }
+  const take = new Array(n).fill(0);
+  let budget = 400000;
+  function dfs(i, items, mcq, ess){
+    if(items === PER && mcq === MCQ_TARGET && ess === ESSAY_TARGET) return true;
+    if(i >= n || items > PER || mcq > MCQ_TARGET || ess > ESSAY_TARGET) return false;
+    if(mcq + sufM[i] < MCQ_TARGET || ess + sufE[i] < ESSAY_TARGET) return false;
+    if(budget-- <= 0) return false;
+    const u = units[i], cum = meta[i].cum;
+    const ks = [];
+    for(let k=0;k<=u.items.length;k++) ks.push(k);
+    shuffle(ks);
+    for(let j=0;j<ks.length;j++){
+      const k = ks[j];
+      const m = k ? cum[k-1].m : 0, e = k ? cum[k-1].e : 0;
+      if(items+k > PER || mcq+m > MCQ_TARGET || ess+e > ESSAY_TARGET) continue;
+      take[i] = k;
+      if(dfs(i+1, items+k, mcq+m, ess+e)) return true;
+      take[i] = 0;
+    }
+    return false;
+  }
+  if(dfs(0,0,0,0)){
+    const chosen = [];
+    units.forEach((u,i)=>{ for(let j=0;j<take[i];j++) chosen.push(u.items[j]); });
+    return toAttemptItems(chosen);
+  }
+  return toAttemptItems(mixedFallback());
+}
+/* خطة احتياطية لو البحث ملقاش حل */
+function mixedFallback(){
+  const units = buildUnits();
+  const singles = units.filter(u=>!u.gid);
+  const groups = units.filter(u=>u.gid);
+  const chosen = [];
+  let mcq = 0;
+  singles.slice(0, ESSAY_TARGET).forEach(u=>{ if(u.items[0]){ chosen.push(u.items[0]); } });
+  groups.forEach(u=>{ if(u.items.every(q=>q.type !== "essay")){ u.items.forEach(q=>{ chosen.push(q); mcq++; }); } });
+  for(const u of groups){
+    if(mcq >= MCQ_TARGET) break;
+    if(u.items.every(q=>q.type !== "essay")) continue;
+    for(const q of u.items){
+      if(mcq >= MCQ_TARGET) break;
+      if(q.type === "essay") continue;
+      chosen.push(q); mcq++;
+    }
+  }
+  return chosen;
+}
+
 function scoredCount(){
   const n = picks.filter(p=>p.type === "mcq").length;   // المقالي والمرجعي مش داخلين في الدرجة
   return n || mcqTotal || attempt.length;
