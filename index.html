@@ -372,11 +372,13 @@ header{background:linear-gradient(150deg,#06342D,#0E7C6B 58%,#14B29F);padding:13
 .tag.es{background:#F5C542;color:#4A3706}
 
 .mtab{width:100%;border-collapse:collapse;margin:10px 0 6px;table-layout:fixed;font-weight:600}
-.mtab th{background:#FBF5E4;color:#7a5f14;font-size:14px;padding:6px 8px;border:1px solid #E2D3A8;text-align:center}
-.mtab td{border:1px solid #CFE6DF;padding:8px 9px;vertical-align:middle;line-height:1.65;font-size:clamp(14px,3.6vw,17px);word-break:break-word}
-.mtab td.k{width:46px;text-align:center;font-weight:800;color:#8a6d1f;background:#FDF8EA;font-size:clamp(13px,3.4vw,16px)}
-.mtab td.t{background:#fff}
-@media (max-width:420px){ .mtab td{padding:6px 6px;font-size:13.5px} .mtab td.k{width:34px;font-size:13px} .mtab th{font-size:12.5px;padding:5px 4px} }
+.mtab th{background:#FBF5E4;color:#7a5f14;font-size:13.5px;padding:6px 8px;border:1px solid #E2D3A8;text-align:center}
+.mtab td{border:1px solid #CFE6DF;padding:8px 9px;vertical-align:middle;line-height:1.65;font-size:clamp(13.5px,3.5vw,16.5px);word-break:break-word;width:50%}
+.mtab td.tw{background:#fff}
+.mtab td.tm{background:#FBFEFC}
+.mtab .bdg{display:inline-block;min-width:22px;text-align:center;font-weight:800;color:#8a6d1f;background:#FDF3D6;border:1px solid #E9D9A8;border-radius:7px;padding:0 5px;margin-left:6px;font-size:13px}
+.mtab .bdg.m{color:#0f6b58;background:#E6F5F0;border-color:#BFE3D8}
+@media (max-width:430px){ .mtab td{padding:6px 6px;font-size:13px;line-height:1.55} .mtab th{font-size:12.5px;padding:5px 4px} .mtab .bdg{min-width:19px;font-size:12px;padding:0 4px;margin-left:4px} }
 </style>
 <script src="qr.js"></script>
 <script src="questions.js"></script>
@@ -722,22 +724,21 @@ function matchTable(mt){
   t.className = "mtab";
   const thead = document.createElement("thead");
   const hr = document.createElement("tr");
-  const th2 = document.createElement("th"); th2.textContent = "الكلمات";
-  const th1 = document.createElement("th"); th1.textContent = "المعاني"; th1.colSpan = 2;
-  hr.appendChild(th2); hr.appendChild(th1);
+  const thW = document.createElement("th"); thW.textContent = "الكلمات";
+  const thM = document.createElement("th"); thM.textContent = "المعاني";
+  hr.appendChild(thW); hr.appendChild(thM);
   thead.appendChild(hr); t.appendChild(thead);
   const tb = document.createElement("tbody");
   const n = Math.max(mt.words.length, mt.means.length);
   for(let i=0;i<n;i++){
     const tr = document.createElement("tr");
-    const cw = document.createElement("td"); cw.className = "t";
+    const cw = document.createElement("td"); cw.className = "tw";
     const w = mt.words[i];
-    if(w){ const b = document.createElement("span"); b.className="k"; b.style.display="inline-block"; b.style.minWidth="22px"; b.style.color="#8a6d1f"; b.style.fontWeight="800"; b.textContent = w.n + ") "; cw.appendChild(b); cw.appendChild(document.createTextNode(w.t)); }
-    const ck = document.createElement("td"); ck.className = "k";
-    const ck2 = document.createElement("td"); ck2.className = "t";
+    if(w){ const b = document.createElement("span"); b.className="bdg"; b.textContent = w.n; cw.appendChild(b); cw.appendChild(document.createTextNode(w.t)); }
+    const cm = document.createElement("td"); cm.className = "tm";
     const m = mt.means[i];
-    if(m){ ck.textContent = m.l; ck2.textContent = m.t; }
-    tr.appendChild(cw); tr.appendChild(ck); tr.appendChild(ck2);
+    if(m){ const b2 = document.createElement("span"); b2.className="bdg m"; b2.textContent = m.l; cm.appendChild(b2); cm.appendChild(document.createTextNode(m.t)); }
+    tr.appendChild(cw); tr.appendChild(cm);
     tb.appendChild(tr);
   }
   t.appendChild(tb);
