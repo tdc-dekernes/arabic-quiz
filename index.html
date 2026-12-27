@@ -554,6 +554,14 @@ function show(id){
 
 /* ================= كل الأسئلة في مكان واحد ================= */
 
+
+.mtab{width:100%;border-collapse:collapse;margin:10px 0 6px;table-layout:fixed;font-weight:600}
+.mtab th{background:#FBF5E4;color:#7a5f14;font-size:14px;padding:6px 8px;border:1px solid #E2D3A8;text-align:center}
+.mtab td{border:1px solid #CFE6DF;padding:8px 9px;vertical-align:middle;line-height:1.65;font-size:clamp(14px,3.6vw,17px);word-break:break-word}
+.mtab td.k{width:46px;text-align:center;font-weight:800;color:#8a6d1f;background:#FDF8EA;font-size:clamp(13px,3.4vw,16px)}
+.mtab td.t{background:#fff}
+@media (max-width:420px){ .mtab td{padding:6px 6px;font-size:13.5px} .mtab td.k{width:34px;font-size:13px} .mtab th{font-size:12.5px;padding:5px 4px} }
+
 /* ================= بدء المحاولة ================= */
 function isPractical(q){ return q.type === "practical" || q.practical === true; }
 function isReference(q){ return q.type === "reference" || q.unscored === true || (q.type === "mcq" && (q.a === null || typeof q.a === "undefined")); }
@@ -582,7 +590,7 @@ function toAttemptItems(list){
     const opts = (isEssay ? [] : (q.o || []).map((t,j)=>({t, ok: !isRef && j===q.a})));
     if(!isEssay && !isRef) shuffle(opts);
     return {q:q.q, s:q.s, e:q.e || q.ma || "", type: isEssay ? "essay" : (isRef ? "reference" : "mcq"), opts,
-            note: q.note || "", gid: q.gid ? String(q.gid) : "", stim: q.stim || "", gt: q.gt || "", n: q.n || "", prop: q.proposed ? 1 : 0, ord: Number(q.ord)||0};
+            note: q.note || "", gid: q.gid ? String(q.gid) : "", stim: q.stim || "", gt: q.gt || "", mt: q.mt || null, n: q.n || "", prop: q.proposed ? 1 : 0, ord: Number(q.ord)||0};
   });
 }
 function pickQuestions(){
@@ -709,13 +717,43 @@ function startQuiz(){
 }
 
 /* ================= عرض السؤال ================= */
+
+function matchTable(mt){
+  const t = document.createElement("table");
+  t.className = "mtab";
+  const thead = document.createElement("thead");
+  const hr = document.createElement("tr");
+  const th1 = document.createElement("th"); th1.textContent = "المعاني"; th1.colSpan = 2;
+  const th2 = document.createElement("th"); th2.textContent = "الكلمات";
+  hr.appendChild(th2); hr.appendChild(th1);
+  thead.appendChild(hr); t.appendChild(thead);
+  const tb = document.createElement("tbody");
+  const n = Math.max(mt.words.length, mt.means.length);
+  for(let i=0;i<n;i++){
+    const tr = document.createElement("tr");
+    const cw = document.createElement("td"); cw.className = "t";
+    const w = mt.words[i];
+    if(w){ const b = document.createElement("span"); b.className="k"; b.style.display="inline-block"; b.style.minWidth="22px"; b.textContent = w.n + ") "; cw.appendChild(b); cw.appendChild(document.createTextNode(w.t)); }
+    const ck = document.createElement("td"); ck.className = "k";
+    const ck2 = document.createElement("td"); ck2.className = "t";
+    const m = mt.means[i];
+    if(m){ ck.textContent = m.l; ck2.textContent = m.t; }
+    tr.appendChild(cw); tr.appendChild(ck); tr.appendChild(ck2);
+    tb.appendChild(tr);
+  }
+  t.appendChild(tb);
+  return t;
+}
+
 function renderQuestion(){
   answered = false;
   sel = -1;
   const item = attempt[idx];
   $("qNow").textContent = ar(idx+1);
   $("qTag").textContent = item.s;
-  $("qText").textContent = item.q;
+  const qTxt = $("qText");
+  qTxt.textContent = item.q;
+  if(item.mt && item.mt.words && item.mt.words.length){ qTxt.appendChild(matchTable(item.mt)); }
   const stimEl = $("qStim");
   if(stimEl){
     if(item.stim){ stimEl.textContent = item.stim; stimEl.style.display = "block"; }
@@ -795,7 +833,7 @@ $("nextBtn").onclick = ()=>{
     const txt = (($("essayBox") && $("essayBox").value) || "").trim();
     if(!txt){ $("pickHint").style.display = "block"; return; }
     answered = true;
-    picks.push({q:item.q, s:item.s, type:"essay", answer:txt, ok:null, e:item.e, gid:item.gid, stim:item.stim, prop:item.prop});
+    picks.push({q:item.q, s:item.s, type:"essay", answer:txt, ok:null, e:item.e, gid:item.gid, stim:item.stim, mt:item.mt||null, prop:item.prop});
   } else {
     if(sel < 0){ $("pickHint").style.display = "block"; return; }
     answered = true;
@@ -884,7 +922,8 @@ function finish(){
       const qs = document.createElement("span"); qs.className="q"; qs.textContent = ar(i+1)+". "+p.q;
       const tg = document.createElement("span"); tg.className = "tag es"; tg.textContent = "مقالي — مش داخل في الدرجة";
       d.appendChild(qs); d.appendChild(tg);
-      const mine = document.createElement("div"); mine.className="w"; mine.textContent = "إجابتك: " + p.answer;
+      if(p.mt && p.mt.words && p.mt.words.length){ d.appendChild(matchTable(p.mt)); }
+      const mine = document.createElement("div"); mine.className="w"; mine.textContent = "إجابتك: " + (p.answer || "—");
       d.appendChild(mine);
       const model = document.createElement("div"); model.className="a"; model.textContent = "الإجابة النموذجية: " + (p.e || "—");
       d.appendChild(model);
