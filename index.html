@@ -370,6 +370,13 @@ header{background:linear-gradient(150deg,#06342D,#0E7C6B 58%,#14B29F);padding:13
 .essay:focus{outline:none;border-color:#12A594;box-shadow:0 0 0 3px rgba(18,165,148,.15)}
 .rev.essay{border-color:#E6DCC4;background:#FBF7EC}
 .tag.es{background:#F5C542;color:#4A3706}
+
+.mtab{width:100%;border-collapse:collapse;margin:10px 0 6px;table-layout:fixed;font-weight:600}
+.mtab th{background:#FBF5E4;color:#7a5f14;font-size:14px;padding:6px 8px;border:1px solid #E2D3A8;text-align:center}
+.mtab td{border:1px solid #CFE6DF;padding:8px 9px;vertical-align:middle;line-height:1.65;font-size:clamp(14px,3.6vw,17px);word-break:break-word}
+.mtab td.k{width:46px;text-align:center;font-weight:800;color:#8a6d1f;background:#FDF8EA;font-size:clamp(13px,3.4vw,16px)}
+.mtab td.t{background:#fff}
+@media (max-width:420px){ .mtab td{padding:6px 6px;font-size:13.5px} .mtab td.k{width:34px;font-size:13px} .mtab th{font-size:12.5px;padding:5px 4px} }
 </style>
 <script src="qr.js"></script>
 <script src="questions.js"></script>
@@ -554,14 +561,6 @@ function show(id){
 
 /* ================= كل الأسئلة في مكان واحد ================= */
 
-
-.mtab{width:100%;border-collapse:collapse;margin:10px 0 6px;table-layout:fixed;font-weight:600}
-.mtab th{background:#FBF5E4;color:#7a5f14;font-size:14px;padding:6px 8px;border:1px solid #E2D3A8;text-align:center}
-.mtab td{border:1px solid #CFE6DF;padding:8px 9px;vertical-align:middle;line-height:1.65;font-size:clamp(14px,3.6vw,17px);word-break:break-word}
-.mtab td.k{width:46px;text-align:center;font-weight:800;color:#8a6d1f;background:#FDF8EA;font-size:clamp(13px,3.4vw,16px)}
-.mtab td.t{background:#fff}
-@media (max-width:420px){ .mtab td{padding:6px 6px;font-size:13.5px} .mtab td.k{width:34px;font-size:13px} .mtab th{font-size:12.5px;padding:5px 4px} }
-
 /* ================= بدء المحاولة ================= */
 function isPractical(q){ return q.type === "practical" || q.practical === true; }
 function isReference(q){ return q.type === "reference" || q.unscored === true || (q.type === "mcq" && (q.a === null || typeof q.a === "undefined")); }
@@ -723,8 +722,8 @@ function matchTable(mt){
   t.className = "mtab";
   const thead = document.createElement("thead");
   const hr = document.createElement("tr");
-  const th1 = document.createElement("th"); th1.textContent = "المعاني"; th1.colSpan = 2;
   const th2 = document.createElement("th"); th2.textContent = "الكلمات";
+  const th1 = document.createElement("th"); th1.textContent = "المعاني"; th1.colSpan = 2;
   hr.appendChild(th2); hr.appendChild(th1);
   thead.appendChild(hr); t.appendChild(thead);
   const tb = document.createElement("tbody");
@@ -733,7 +732,7 @@ function matchTable(mt){
     const tr = document.createElement("tr");
     const cw = document.createElement("td"); cw.className = "t";
     const w = mt.words[i];
-    if(w){ const b = document.createElement("span"); b.className="k"; b.style.display="inline-block"; b.style.minWidth="22px"; b.textContent = w.n + ") "; cw.appendChild(b); cw.appendChild(document.createTextNode(w.t)); }
+    if(w){ const b = document.createElement("span"); b.className="k"; b.style.display="inline-block"; b.style.minWidth="22px"; b.style.color="#8a6d1f"; b.style.fontWeight="800"; b.textContent = w.n + ") "; cw.appendChild(b); cw.appendChild(document.createTextNode(w.t)); }
     const ck = document.createElement("td"); ck.className = "k";
     const ck2 = document.createElement("td"); ck2.className = "t";
     const m = mt.means[i];
